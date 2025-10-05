@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>STE PLAN IT – Rally Stafkaart (Desert Rally v2)</title>
+  <style>
+    :root{
+      --bg:#faf7f2; --card:#fff; --muted:#6b7280; --text:#1f2937; --border:#e5e7eb;
+      --accent:#eab308; /* goudgeel */
+      --accent2:#16a34a; --danger:#dc2626; --ink:#0f172a;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial;color:var(--text);background:var(--bg)}
+    .wrap{max-width:980px;margin:18px auto;padding:12px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+    .head{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#ef4444,#f97316); box-shadow:0 2px 8px rgba(0,0,0,.15)}
+    .head h1{font-size:18px;margin:0;letter-spacing:.2px}
+    .badge{font-size:11px;padding:4px 8px;border-radius:8px;background:#f7e9b0;color:#7a5d00;border:1px solid #f1d36a}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:#fff}
+    .muted{color:var(--muted);font-size:12px}
+    .mono{font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+    .grid{display:grid;gap:10px;padding:12px}
+    @media(min-width:840px){.grid{grid-template-columns:1.1fr 1fr 1fr 2fr auto;align-items:end}}
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    input,select,button,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:#fff;color:var(--text)}
+    textarea{min-height:44px;resize:vertical}
+    button{cursor:pointer;border-color:transparent;background:linear-gradient(180deg,#f59e0b,#fbbf24);color:#3b2600;font-weight:800}
+    button.ghost{background:#fff;border:1px solid var(--border);color:var(--ink);font-weight:600}
+    button.danger{background:linear-gradient(180deg,#ef4444,#f87171);color:#fff}
+    .tools{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+    .switch{display:inline-flex;gap:8px;align-items:center}
+    .tablewrap{padding:10px 12px 14px}
+    table{width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:14px;background:#fff}
+    thead th{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#334155;background:#f6f3ea;border-bottom:1px solid var(--border)}
+    th,td{padding:8px 10px;border-bottom:1px dashed var(--border);vertical-align:top}
+    tbody tr:hover{background:#faf7ef}
+    .right{text-align:right}
+    .totalbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px dashed var(--border);background:#fffdf5}
+    .totalbar .big{font-size:22px;font-weight:900;letter-spacing:.5px}
+    .status{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .status .ok{color:#15803d}.status .warn{color:#b45309}.status .bad{color:#b91c1c}
+    .hint{padding:10px 12px;margin:0 12px 10px;border:1px dashed var(--border);border-radius:12px;color:#0f172a;background:#fffef8}
+    .symwrap{display:flex;align-items:center;gap:8px}
+    .symwrap svg{width:26px;height:26px;flex:0 0 26px}
+    .noscript{background:#fff1f2;color:#9f1239;border:1px solid #fecdd3;padding:10px;border-radius:10px;margin:10px}
+    .row-actions{display:flex;gap:6px;justify-content:flex-end}
+    .delbtn{background:#fee2e2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:6px 8px;font-weight:700}
+    /* swipe reveal */
+    tr.swiping td{background:#fff3f3}
+    tr .reveal{display:none}
+    tr.revealed .reveal{display:block}
+    @media(max-width:640px){
+      .wrap{padding:8px}
+      .grid{grid-template-columns:1fr}
+      input,select,button,textarea{padding:14px;font-size:18px}
+      button{border-radius:14px}
+      .head h1{font-size:16px}
+      table{font-size:16px}
+      thead th, td{white-space:normal}
+      /* Verberg de Corr.-kolom op mobiel; we tonen veld onder de situatie */
+      thead th:nth-child(5), tbody td:nth-child(5){display:none}
+      .corr-mobile{display:block;margin-top:8px}
+      .corr-mobile label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+      .corr-mobile input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:#fff;color:#0f172a}
+      /* Compactere tabel op mobiel */
+      th,td{padding:8px 8px}
+    }
+    @media print{
+      body{background:#fff;color:#000}
+      .wrap{max-width:100%;margin:0;padding:0}
+      .card{box-shadow:none;border:0;border-radius:0}
+      .grid,.tools,details#tests,.hint{display:none}
+      table{font-size:12pt}
+      thead th{background:#eee;color:#000}
+      td.sym{width:64px}
+      .symwrap{display:flex;align-items:center;justify-content:center}
+      .symwrap svg{width:34px;height:34px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="head">
+        <div class="brand">
+          <div class="logo"></div>
+          <div>
+            <h1>STE PLAN IT – Rally Stafkaart</h1>
+            <div class="muted">Desert Rally v2 • 1:25.000 (aanpasbaar)</div>
+          </div>
+        </div>
+        <div class="pill" id="runtime">⏳ Initialiseren…</div>
+      </div>
+
+      <div class="totalbar">
+        <div class="big mono" id="livetotal">Totaal: 0.000 km</div>
+        <div class="status">
+          <span class="muted" id="savestatus">Autosave actief</span>
+          <span class="muted">•</span>
+          <label class="switch"><input type="checkbox" id="autoExport" /> <span class="muted">Auto-export (2 min)</span></label>
+        </div>
+      </div>
+
+      <noscript>
+        <div class="noscript">❌ JavaScript staat uit of deze viewer blokkeert scripts. Open dit bestand in Safari/Chrome (niet via een in-app preview).</div>
+      </noscript>
+
+      <div class="grid">
+        <div>
+          <label>Schaal (1:N)</label>
+          <input type="number" id="scale" value="25000" min="1000" step="1" inputmode="numeric" />
+        </div>
+        <div>
+          <label>Meting</label>
+          <input type="number" id="value" placeholder="bv. 3,4 of 3.4" step="0.01" min="0" inputmode="decimal">
+        </div>
+        <div>
+          <label>Eenheid</label>
+          <select id="unit">
+            <option value="map_mm">mm (op kaart)</option>
+            <option value="map_cm">cm (op kaart)</option>
+            <option value="real_m">meter (echt)</option>
+            <option value="real_km">kilometer (echt)</option>
+          </select>
+        </div>
+        <div>
+          <label>Situatie / opmerking</label>
+          <textarea id="note" placeholder="bv. Y-splitsing links, kerktoren in zicht"></textarea>
+        </div>
+        <div>
+          <button id="add">Voeg toe</button>
+        </div>
+      </div>
+
+      <div class="hint">
+        📌 <b>iPhone/iPad sync-tip:</b> Gebruik <b>“Opslaan naar iCloud (JSON)”</b> en kies steeds hetzelfde bestand (bv. <code>rally-sync.json</code>) in iCloud Drive. Op je andere toestel klik je <b>“Laden uit iCloud (JSON)”</b> en selecteer je datzelfde bestand. Auto-export probeert om de 2 minuten automatisch te downloaden (iOS kan nog een “Bewaar…” vragen).
+      </div>
+
+      <div class="tools">
+        <div class="row">
+          <label class="switch"><input type="checkbox" id="round100" /> <span class="muted">Afronding op 100 m</span></label>
+          <label class="switch"><input type="checkbox" id="round1km" /> <span class="muted">Toon afgeronde hele km</span></label>
+        </div>
+        <div class="row">
+          <button class="ghost" id="undo">Undo laatste</button>
+          <button class="ghost" id="copy">Kopieer CSV</button>
+          <button class="ghost" id="print">Print</button>
+          <button class="ghost" id="exportJson">Opslaan naar iCloud (JSON)</button>
+          <button class="ghost" id="importJsonBtn">Laden uit iCloud (JSON)</button>
+          <input id="importJson" type="file" accept="application/json" style="display:none" />
+          <button class="danger" id="reset">Alles wissen</button>
+        </div>
+      </div>
+
+      <div class="tablewrap">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th class="right">Totaal (km)</th>
+              <th class="right">Inter (km)</th>
+              <th>Symbool</th>
+              <th>Situatie</th>
+              <th class="right">Corr. totaal (m)</th>
+              <th class="right">Totaal (hele km)</th>
+              <th class="right">Acties</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="muted" style="margin-top:8px">Inter = afstand sinds vorige entry. Corr. totaal invullen in meter; we rekenen dat om. Afronding is enkel weergave; intern blijft het exact.</div>
+      </div>
+    </div>
+
+    <details id="tests" style="margin-top:10px">
+      <summary class="muted">Zelftest (ontwikkelaar) – klik om te tonen</summary>
+      <div class="card" style="margin-top:8px;padding:12px">
+        <button class="ghost" id="runTests">Run self-tests</button>
+        <button class="ghost" id="demo">Demo-data toevoegen</button>
+        <pre id="testlog" class="muted" style="white-space:pre-wrap"></pre>
+      </div>
+    </details>
+  </div>
+
+<script>
+(function(){
+  if(!String.prototype.normalize){ String.prototype.normalize = function(){ return this.toString(); }; }
+  function $(id){ return document.getElementById(id); }
+  var scale=$('scale'), value=$('value'), unit=$('unit'), note=$('note'), addBtn=$('add');
+  var tblBody=document.querySelector('#tbl tbody');
+  var resetBtn=$('reset'), undoBtn=$('undo'), copyBtn=$('copy'), printBtn=$('print');
+  var round100=$('round100'), round1km=$('round1km'), runTestsBtn=$('runTests'), demoBtn=$('demo');
+  var testlog=$('testlog'), exportBtn=$('exportJson'), importBtn=$('importJsonBtn'), importFile=$('importJson');
+  var saveStatus=$('savestatus'), runtime=$('runtime'), liveTotal=$('livetotal'), autoExport=$('autoExport');
+
+  function noteReady(msg){ if(runtime){ runtime.textContent='✅ '+msg; runtime.style.borderColor='#86efac'; } }
+  function noteError(msg){ if(runtime){ runtime.textContent='⚠️ '+msg; runtime.style.borderColor='#fca5a5'; } }
+  window.addEventListener('error', function(e){ noteError('JS-fout: ' + (e.error && e.error.message ? e.error.message : e.message)); });
+  window.addEventListener('unhandledrejection', function(e){ noteError('Promise-fout: ' + (e.reason && e.reason.message ? e.reason.message : e.reason)); });
+
+  function svgWrap(icon){ return '<div class="symwrap">' + icon + '</div>'; }
+  var ICONS={
+    left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 7l-5 5 5 5"/><path d="M20 12H9"/></svg>',
+    right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17l5-5-5-5"/><path d="M4 12h11"/></svg>',
+    tleft:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M12 6v12"/><path d="M12 12H7"/></svg>',
+    tright:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M12 6v12"/><path d="M12 12h5"/></svg>',
+    yleft:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V10"/><path d="M12 10L5 3"/><path d="M12 10l7-7"/></svg>',
+    yright:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V10"/><path d="M12 10l-7-7"/><path d="M12 10l7-7"/></svg>',
+    hairpinL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20c0-6-4-10-10-10H4"/><path d="M6 8l-2 2 2 2"/></svg>',
+    hairpinR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20c0-6 4-10 10-10h4"/><path d="M18 8l2 2-2 2"/></svg>',
+    roundabout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M22 12h-4M12 22v-4M2 12h4"/></svg>',
+    bridge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 16h18"/><path d="M5 16v3M19 16v3"/><path d="M3 16c3-4 15-4 18 0"/></svg>',
+    tunnel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20V12a9 9 0 0 1 18 0v8"/><path d="M1 20h22"/></svg>',
+    railroad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18"/><path d="M6 6h12"/><path d="M6 10h12M6 14h12"/></svg>',
+    chicaneL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4h6l-4 8h6l-4 8"/></svg>',
+    chicaneR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4H10l4 8H8l4 8"/></svg>',
+    caution:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><circle cx="12" cy="17" r="1"/></svg>',
+    stop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><text x="12" y="16" text-anchor="middle" font-size="8" fill="currentColor">STOP</text></svg>',
+    giveway:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 22 19 2 19"/></svg>',
+    church:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6"/><path d="M8 8h8l4 4v10H4V12z"/><path d="M10 22v-6h4v6"/></svg>',
+    speedbump:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18h20"/><path d="M4 18c3-6 13-6 16 0"/></svg>',
+    forward:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>'
+  };
+  var RULES=[
+    {k:'tleft', any:['t-links','t links','t-splitsing links','t splitsing links','t-junctie links']},
+    {k:'tright', any:['t-rechts','t rechts','t-splitsing rechts','t splitsing rechts','t-junctie rechts']},
+    {k:'yleft', any:['y-links','y links','v-splitsing links','v splitsing links']},
+    {k:'yright', any:['y-rechts','y rechts','v-splitsing rechts','v splitsing rechts']},
+    {k:'left', any:['linksaf','links af','linkse bocht','left']},
+    {k:'right', any:['rechtsaf','rechts af','rechtse bocht','right']},
+    {k:'roundabout', any:['rondpunt','ronde punt','rotonde','roundabout']},
+    {k:'bridge', any:['brug']},
+    {k:'tunnel', any:['tunnel']},
+    {k:'railroad', any:['spoor','spoorweg','trein','overweg','railroad']},
+    {k:'chicaneL', any:['chicane links','slalom links']},
+    {k:'chicaneR', any:['chicane rechts','slalom rechts']},
+    {k:'hairpinL', any:['haarspeld links','hairpin l']},
+    {k:'hairpinR', any:['haarspeld rechts','hairpin r']},
+    {k:'caution', any:['gevaar','oppassen','let op','!']},
+    {k:'stop', any:['stop']},
+    {k:'giveway', any:['voorrang geven','give way','haaientanden']},
+    {k:'church', any:['kerk','kerktoren']},
+    {k:'speedbump', any:['drempel','speed bump','verkeersdrempel']}
+  ];
+  function normalizeTxt(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  function symbolFor(text){
+    var t=normalizeTxt(text);
+    for(var i=0;i<RULES.length;i++){
+      var r=RULES[i];
+      for(var j=0;j<r.any.length;j++){ if(t.indexOf(r.any[j])!==-1) return svgWrap(ICONS[r.k]); }
+    }
+    return svgWrap(ICONS.forward);
+  }
+
+  var rows=load()||[];
+  function load(){ try{ return JSON.parse(localStorage.getItem('stafkaart_rows_v2')||localStorage.getItem('stafkaart_rows_v1')||'[]'); }catch(e){ return []; } }
+  function save(){
+    try{
+      localStorage.setItem('stafkaart_rows_v2', JSON.stringify(rows));
+      localStorage.setItem('stafkaart_saved_at', Date.now().toString());
+      updateSaveStatus();
+    }catch(e){ noteError('Opslaan in localStorage mislukt (privémodus of geblokkeerd).'); }
+  }
+
+  function mmMapToMeters(mm, sc){ return (mm*sc)/1000; }
+  function cmMapToMeters(cm, sc){ return (cm*sc)/100; }
+  function fmtKm(val){ return round100.checked ? (Math.round(val*10)/10).toFixed(1) : val.toFixed(3); }
+  function wholeKm(val){ return Math.round(val); }
+
+  function computeTotalsFrom(arr){
+    var total=0, prevTotal=0;
+    return arr.map(function(r, idx){
+      var hasOverride=typeof r.override_total_km==='number' && !isNaN(r.override_total_km);
+      var effectiveSeg;
+      if(hasOverride){ total=r.override_total_km; effectiveSeg=(idx===0? total : total-prevTotal); }
+      else { total=(idx===0?0:prevTotal)+r.segment_km; effectiveSeg=r.segment_km; }
+      var out=Object.assign({}, r, { total_km: total, effective_seg_km: effectiveSeg, hasOverride: hasOverride });
+      prevTotal=total; return out;
+    });
+  }
+  function computeTotals(){ return computeTotalsFrom(rows); }
+
+  function updateLiveTotal(){
+    var t=computeTotals();
+    var last=t.length? t[t.length-1].total_km : 0;
+    if(liveTotal) liveTotal.textContent='Totaal: '+fmtKm(last)+' km';
+  }
+
+  function attachDebouncedHandlers(inputEl, idx){
+    var timer=null;
+    function commit(){
+      var meters=parseInt((inputEl.value||'').toString().replace(',', '.'));
+      if(isNaN(meters)) delete rows[idx].override_total_km; else rows[idx].override_total_km=meters/1000;
+      save(); render();
+    }
+    inputEl.addEventListener('input', function(){
+      if(timer) clearTimeout(timer);
+      timer=setTimeout(commit, 1500); // 1.5s rust
+    });
+    inputEl.addEventListener('blur', function(){
+      if(timer) clearTimeout(timer);
+      commit();
+    });
+  }
+
+  function makeDeleteCell(idx){
+    var td=document.createElement('td'); td.className='right';
+    var btn=document.createElement('button'); btn.className='delbtn'; btn.textContent='Verwijder';
+    btn.addEventListener('click', function(){ rows.splice(idx,1); save(); render(); });
+    td.appendChild(btn);
+    return td;
+  }
+
+  function render(){
+    var rowsWithTotals=computeTotals();
+    tblBody.innerHTML='';
+    rowsWithTotals.forEach(function(r, idx){
+      var tr=document.createElement('tr');
+
+      // Swipe to reveal (mobiel)
+      var startX=null, revealed=false;
+      tr.addEventListener('touchstart', function(e){ startX=e.touches[0].clientX; tr.classList.add('swiping'); });
+      tr.addEventListener('touchmove', function(e){
+        if(startX==null) return;
+        var dx=e.touches[0].clientX-startX;
+        if(dx<-40){ tr.classList.add('revealed'); revealed=true; } // swipe left
+        if(dx> 40){ tr.classList.remove('revealed'); revealed=false; }
+      });
+      tr.addEventListener('touchend', function(){ tr.classList.remove('swiping'); startX=null; });
+
+      var tdTot=document.createElement('td'); tdTot.className='right mono'; tdTot.textContent=fmtKm(r.total_km);
+      var tdInt=document.createElement('td'); tdInt.className='right mono';
+      var measuredTxt=fmtKm(r.segment_km), effTxt=fmtKm(r.effective_seg_km);
+      tdInt.textContent=effTxt + (Math.abs(r.effective_seg_km - r.segment_km) > 0.0005 ? ' (gemeten: '+measuredTxt+')' : '');
+
+      var tdSym=document.createElement('td'); tdSym.className='sym'; tdSym.innerHTML=symbolFor(r.note);
+      var tdNote=document.createElement('td');
+      var noteText=document.createElement('div'); noteText.textContent=r.note||''; tdNote.appendChild(noteText);
+
+      // Mobiel corr-veld (onder situatie)
+      var corrWrap=document.createElement('div'); corrWrap.className='corr-mobile';
+      var corrLbl=document.createElement('label'); corrLbl.textContent='Corr. totaal (m)';
+      var corrInp=document.createElement('input'); corrInp.type='number'; corrInp.step='1'; corrInp.min='0';
+      try{ corrInp.inputMode='numeric'; }catch(e){}
+      corrInp.value=(r.hasOverride? Math.round(r.override_total_km*1000).toString() : '');
+      attachDebouncedHandlers(corrInp, idx);
+      corrWrap.appendChild(corrLbl); corrWrap.appendChild(corrInp); tdNote.appendChild(corrWrap);
+
+      // Desktop corr-kolom
+      var tdCorr=document.createElement('td'); tdCorr.className='right';
+      var inp=document.createElement('input'); inp.type='number'; inp.step='1'; inp.min='0'; inp.placeholder=''; inp.className='corr';
+      try{ inp.inputMode='numeric'; }catch(e){}
+      inp.value=(r.hasOverride? Math.round(r.override_total_km*1000).toString() : '');
+      attachDebouncedHandlers(inp, idx);
+      tdCorr.appendChild(inp);
+
+      var tdWhole=document.createElement('td'); tdWhole.className='right mono'; tdWhole.textContent= round1km.checked? wholeKm(r.total_km) : '—';
+
+      var tdActions=makeDeleteCell(idx); tdActions.classList.add('reveal');
+
+      tr.appendChild(tdTot); tr.appendChild(tdInt); tr.appendChild(tdSym); tr.appendChild(tdNote); tr.appendChild(tdCorr); tr.appendChild(tdWhole); tr.appendChild(tdActions);
+      tblBody.appendChild(tr);
+    });
+    updateLiveTotal();
+  }
+
+  function parseNumberEU(str){ if(str==null) return NaN; var s=String(str).trim().replace(',', '.'); return Number(s); }
+  function toSegmentKm(v,u,sc){
+    var n=parseNumberEU(v); if(!(n>=0)) return null;
+    if(u==='map_mm') return mmMapToMeters(n, sc)/1000;
+    if(u==='map_cm') return cmMapToMeters(n, sc)/1000;
+    if(u==='real_m') return n/1000;
+    if(u==='real_km') return n;
+    return null;
+  }
+
+  addBtn.addEventListener('click', function(){
+    var sc=Math.max(1, Number(scale.value)||25000);
+    var segKm=toSegmentKm(value.value, unit.value, sc);
+    if(segKm===null || isNaN(segKm)){ noteError('Ongeldige meting – gebruik bv. 3,4 of 3.4'); value.focus(); value.select(); return; }
+    rows.push({ segment_km: segKm, note: note.value.trim(), unit: unit.value, raw: parseNumberEU(value.value), scale: sc, ts: Date.now() });
+    save(); value.value=''; note.value=''; render(); noteReady('Rij toegevoegd'); value.focus();
+  });
+  [value, note].forEach(function(inp){ inp.addEventListener('keydown', function(e){ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); addBtn.click(); } }); });
+
+  undoBtn.addEventListener('click', function(){ rows.pop(); save(); render(); });
+  resetBtn.addEventListener('click', function(){ if(confirm('Alles wissen?')){ rows=[]; save(); render(); } });
+
+  function qesc(s){ return String(s||'').replace(/\"/g,'\"\"'); }
+  copyBtn.addEventListener('click', function(){
+    var rowsWithTotals=computeTotals();
+    var header=['Totaal_km','Inter_km','Situatie'];
+    var csv=[header.join(',')].concat(rowsWithTotals.map(function(r){ return [ r.total_km.toFixed(3), r.effective_seg_km.toFixed(3), '\"'+ qesc(r.note) +'\"' ].join(','); })).join('\n');
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(csv).then(function(){ copyBtn.textContent='Gekopieerd'; setTimeout(function(){ copyBtn.textContent='Kopieer CSV'; }, 1200); }, function(){ noteError('Klembord geblokkeerd door browserrechten.'); });
+    } else {
+      var ta=document.createElement('textarea'); ta.value=csv; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); copyBtn.textContent='Gekopieerd'; setTimeout(function(){ copyBtn.textContent='Kopieer CSV'; }, 1200);}catch(e){ noteError('Kopiëren niet ondersteund'); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  printBtn.addEventListener('click', function(){ window.print(); });
+
+  function exportPayload(){
+    var payload={ version:4, saved_at: Date.now(), rows: rows };
+    var blob=new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+    var a=document.createElement('a'); var d=new Date();
+    var pad=function(n){ return String(n).padStart(2,'0'); };
+    var fname='rally-sync-'+ d.getFullYear()+ pad(d.getMonth()+1)+ pad(d.getDate()) +'-'+ pad(d.getHours()) + pad(d.getMinutes()) +'.json';
+    a.href=URL.createObjectURL(blob); a.download=fname; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1200);
+  }
+
+  exportBtn.addEventListener('click', exportPayload);
+  importBtn.addEventListener('click', function(){ importFile.click(); });
+  importFile.addEventListener('change', function(){
+    var file=importFile.files && importFile.files[0]; if(!file) return;
+    var reader=new FileReader(); reader.onload=function(){
+      try{
+        var data=JSON.parse(reader.result);
+        if(!data || !Array.isArray(data.rows)) throw new Error('Ongeldig JSON (verwacht {rows:[...]})');
+        var ok=data.rows.every(function(x){ return typeof x.segment_km==='number' && x.segment_km>=0; });
+        if(!ok) throw new Error('Ongeldige rijen');
+        rows=data.rows.map(function(r){
+          return {
+            segment_km: Number(r.segment_km)||0,
+            note: (r.note||'').toString(),
+            unit: r.unit||'real_km',
+            raw: typeof r.raw==='number'? r.raw : undefined,
+            scale: typeof r.scale==='number'? r.scale : undefined,
+            ts: typeof r.ts==='number'? r.ts : Date.now(),
+            override_total_km: (typeof r.override_total_km==='number' && !isNaN(r.override_total_km)) ? r.override_total_km : undefined
+          };
+        });
+        save(); render(); alert('Import gelukt.');
+      }catch(e){ alert('Import mislukt: '+e.message); }
+      importFile.value='';
+    }; reader.readAsText(file);
+  });
+
+  function updateSaveStatus(){
+    if(!saveStatus) return;
+    var ts=Number(localStorage.getItem('stafkaart_saved_at')||'');
+    if(!ts){ saveStatus.textContent='Autosave actief'; return; }
+    var d=new Date(ts); var hh=String(d.getHours()).padStart(2,'0'); var mm=String(d.getMinutes()).padStart(2,'0');
+    saveStatus.innerHTML='<span class="ok">🟢</span> Opgeslagen om '+hh+':'+mm;
+  }
+
+  // Auto-export timer (best effort; iOS kan een vraag tonen)
+  var autoTimer=null;
+  function setAutoExportState(on){
+    if(on){
+      if(autoTimer) clearInterval(autoTimer);
+      autoTimer=setInterval(function(){ try{ exportPayload(); }catch(e){ /* ignore */ } }, 120000); // 2 min
+    }else{
+      if(autoTimer) clearInterval(autoTimer);
+      autoTimer=null;
+    }
+  }
+  autoExport.addEventListener('change', function(){ setAutoExportState(autoExport.checked); });
+
+  if(runTestsBtn){ runTestsBtn.addEventListener('click', runSelfTests); }
+  if(demoBtn){
+    demoBtn.addEventListener('click', function(){
+      rows=[
+        {segment_km:0.120, note:'rondpunt 2e afrit'},
+        {segment_km:0.340, note:'Y-links naar onverhard'},
+        {segment_km:0.185, note:'brug + drempel'},
+        {segment_km:0.060, note:'T-splitsing rechts'}
+      ]; save(); render(); noteReady('Demo geladen – voeg je eigen metingen toe.');
+    });
+  }
+
+  function runSelfTests(){
+    var lines=[]; function ok(m){ lines.push('✅ '+m); } function fail(m){ lines.push('❌ '+m); }
+    try{ var s1=symbolFor('rondpunt'); var s2=symbolFor('Y-links'); var s3=symbolFor('haarspeld rechts');
+      (s1.indexOf('<svg')!==-1?ok('symbolFor("rondpunt") SVG'):fail('symbolFor("rondpunt") geen SVG'));
+      (s2.indexOf('<svg')!==-1?ok('symbolFor("Y-links") SVG'):fail('symbolFor("Y-links") geen SVG'));
+      (s3.indexOf('<svg')!==-1?ok('symbolFor("haarspeld rechts") SVG'):fail('symbolFor("haarspeld rechts") geen SVG')); }catch(e){ fail('symbolFor runtime: '+e.message); }
+    try{ var su=symbolFor('onbekendxyz'); (su.indexOf('<svg')!==-1?ok('fallback OK'):fail('fallback faalt')); }catch(e){ fail('fallback err: '+e.message); }
+    try{ var demo=[{segment_km:0.100},{segment_km:0.250},{segment_km:0.050}], r=computeTotalsFrom(demo);
+      Math.abs(r[0].total_km-0.100)<1e-9?ok('Totals #1 ok'):fail('Totals #1 fout');
+      Math.abs(r[1].total_km-0.350)<1e-9?ok('Totals #2 ok'):fail('Totals #2 fout');
+      Math.abs(r[2].total_km-0.400)<1e-9?ok('Totals #3 ok'):fail('Totals #3 fout');
+      Math.abs(r[2].effective_seg_km-0.050)<1e-9?ok('Inter ok'):fail('Inter fout'); }catch(e){ fail('Totals err: '+e.message); }
+    try{ var demo2=[{segment_km:0.100},{segment_km:0.250,override_total_km:0.330},{segment_km:0.050}], r2=computeTotalsFrom(demo2);
+      Math.abs(r2[0].total_km-0.100)<1e-9?ok('Anchor pre ok'):fail('Anchor pre fout');
+      Math.abs(r2[1].total_km-0.330)<1e-9?ok('Anchor #2 ok'):fail('Anchor #2 fout');
+      Math.abs(r2[1].effective_seg_km-0.230)<1e-9?ok('Anchor inter ok'):fail('Anchor inter fout');
+      Math.abs(r2[2].total_km-0.380)<1e-9?ok('Anchor doorloop ok'):fail('Anchor doorloop fout'); }catch(e){ fail('Anchor err: '+e.message); }
+    if(testlog){ testlog.textContent=lines.join('\n'); }
+  }
+
+  render(); updateSaveStatus(); noteReady('Script actief – klaar voor input.');
+})();
+</script>
+</body>
+</html>
